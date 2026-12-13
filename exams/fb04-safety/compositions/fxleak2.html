@@ -1,0 +1,113 @@
+<template>
+<style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      
+
+      #l2-light-leak {
+        position: absolute;
+        inset: -16%;
+        opacity: 0;
+        overflow: hidden;
+        pointer-events: none;
+        mix-blend-mode: screen;
+      }
+
+      #l2-light-leak .l2-leak-layer {
+        position: absolute;
+        inset: -20%;
+        will-change: opacity, transform;
+      }
+
+      #l2-light-leak .l2-leak-amber {
+        background:
+          radial-gradient(ellipse 52% 110% at 10% 58%, rgb(255 241 197 / 92%), transparent 45%),
+          radial-gradient(ellipse 72% 120% at 24% 54%, rgb(255 126 57 / 78%), transparent 66%);
+        filter: blur(2.8vmin);
+      }
+
+      #l2-light-leak .l2-leak-red {
+        background: radial-gradient(
+          ellipse 58% 105% at 78% 34%,
+          rgb(255 79 61 / 72%),
+          rgb(255 44 92 / 28%) 48%,
+          transparent 76%
+        );
+        filter: blur(4vmin);
+      }
+
+      #l2-light-leak .l2-leak-gold {
+        background: linear-gradient(
+          104deg,
+          transparent 24%,
+          rgb(255 144 62 / 30%) 40%,
+          rgb(255 247 205 / 72%) 51%,
+          rgb(255 124 48 / 22%) 62%,
+          transparent 78%
+        );
+        filter: blur(2vmin);
+      }
+    #root { position: absolute; inset: 0; overflow: hidden; opacity: 0.42; }</style>
+
+    <div
+      id="root"
+      data-composition-id="root"
+      data-start="0"
+      data-duration="2.4"
+      data-width="1080"
+      data-height="1350"
+    >
+      <div id="l2-light-leak" aria-hidden="true">
+        <div class="l2-leak-layer l2-leak-amber"></div>
+        <div class="l2-leak-layer l2-leak-red"></div>
+        <div class="l2-leak-layer l2-leak-gold"></div>
+      </div>
+    </div>
+
+    
+<script>
+window.__timelines = window.__timelines || {};
+
+      var leak = document.getElementById("l2-light-leak");
+      var host = leak && leak.closest("[data-composition-id]");
+      if (!host) throw new Error("Organic Light Leak could not find its composition host");
+
+      var compositionId = host.getAttribute("data-composition-id");
+      var duration = Number(host.getAttribute("data-duration")) || 4;
+      var tl = gsap.timeline({ paused: true });
+
+      tl.to({}, { duration: duration, ease: "none" }, 0);
+      tl.fromTo(
+        leak,
+        { opacity: 0 },
+        { opacity: 0.9, duration: duration * 0.24, ease: "sine.out" },
+        duration * 0.08,
+      );
+      tl.to(leak, { opacity: 0.46, duration: duration * 0.2, ease: "sine.inOut" }, duration * 0.42);
+      tl.to(leak, { opacity: 0, duration: duration * 0.26, ease: "sine.in" }, duration * 0.68);
+      tl.fromTo(
+        ".l2-leak-amber",
+        { xPercent: -20, scale: 0.92, rotation: -4 },
+        { xPercent: 18, scale: 1.1, rotation: 2, duration: duration, ease: "sine.inOut" },
+        0,
+      );
+      tl.fromTo(
+        ".l2-leak-red",
+        { xPercent: 20, yPercent: -8, scale: 1.08 },
+        { xPercent: -16, yPercent: 8, scale: 0.94, duration: duration, ease: "sine.inOut" },
+        0,
+      );
+      tl.fromTo(
+        ".l2-leak-gold",
+        { xPercent: -28, rotation: -6 },
+        { xPercent: 24, rotation: 4, duration: duration, ease: "sine.inOut" },
+        0,
+      );
+
+      window.__timelines[compositionId] = tl;
+    </script>
+</template>
